@@ -80,12 +80,12 @@ wariwari auth login wari_xxxxxxxx
 WARIWARI_TOKEN=wari_xxxxxxxx wariwari group list
 ```
 
-Free API keys can read with a monthly limit; writes need wariwari Pro. The
-server's error says the current price and limit, and the CLI prints it with
-where to upgrade. On a Pro account a developer key can do everything the CLI
-offers, including creating groups (20 an hour). Short-term per-IP and
-per-credential rate limits apply either way. `wariwari account show` says
-whether the account is Pro.
+A developer key reads and writes on a free account, with no monthly limit,
+including creating groups (20 an hour). What wariwari Pro adds (recurring
+expenses, receipts and files, bulk edits) answers `403 PRO_REQUIRED` without it;
+the server's error says the current price, and the CLI prints it with where to
+upgrade. Short-term per-IP and per-credential rate limits apply either way.
+`wariwari account show` says whether the account is Pro.
 
 ## Configuration
 
@@ -332,7 +332,7 @@ Every failure is one Problem body: `code`, `title`, `detail`, `status` and
 `instance`. The CLI prints `CODE: detail (HTTP nnn)`, lists any `errors` (keyed
 by field path or header name), and with `--json` emits the whole problem —
 including `current` on a `409 CONFLICT` and `retryAfter` on a `429`
-(`RATE_LIMIT_EXCEEDED` or `QUOTA_EXCEEDED`) — so a caller can switch on `code`.
+(`RATE_LIMIT_EXCEEDED`) — so a caller can switch on `code`.
 
 ## Agent Integration
 

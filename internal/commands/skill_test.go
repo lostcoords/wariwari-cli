@@ -20,10 +20,9 @@ func TestEmbeddedSkillDocumentsCurrentContract(t *testing.T) {
 	for _, want := range []string{
 		"Positive means that participant is owed money; negative means they owe.",
 		"Transaction reads always include `timeOfDay`, but it can be `null`",
-		"Free API keys can read with a monthly limit; writes need wariwari Pro",
+		"A key reads and writes on a free account, with no monthly limit",
 		"`PRO_REQUIRED`",
 		"`INTERNAL_SERVER_EXCEPTION`",
-		"`QUOTA_EXCEEDED`",
 		"as `--lock-version` for updates, deletes and merges",
 	} {
 		if !strings.Contains(skill, want) {

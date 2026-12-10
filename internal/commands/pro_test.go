@@ -17,8 +17,8 @@ func proTestConfig() *config.Config {
 	return &config.Config{APIURL: "http://example.invalid", Token: "test-token"}
 }
 
-// The server's detail carries the price and limit, so a change to either
-// never needs a CLI release; the CLI adds the upgrade link.
+// The server's detail carries the price, so a change to it never needs a CLI
+// release; the CLI adds the upgrade link.
 func TestProErrorsShowTheServerDetailAndUpgradeLink(t *testing.T) {
 	tests := []struct {
 		name, status, body string
@@ -29,9 +29,6 @@ func TestProErrorsShowTheServerDetailAndUpgradeLink(t *testing.T) {
 		{"pro required", "403", `{"status":403,"code":"PRO_REQUIRED","detail":"Recurring expenses need Pro: ¥980, once.","upgradeUrl":"https://wariwari.jp/pricing"}`, "",
 			[]string{"recurring", "create", "grp_1", "--data", `{"description":"Rent"}`},
 			[]string{"Recurring expenses need Pro: ¥980, once.", "Upgrade at https://wariwari.jp/pricing"}},
-		{"quota exceeded", "429", `{"status":429,"code":"QUOTA_EXCEEDED","detail":"Free keys get 50 calls a month.","upgradeUrl":"https://wariwari.jp/pricing"}`, "432000",
-			[]string{"group", "list"},
-			[]string{"Free keys get 50 calls a month.", "Upgrade at https://wariwari.jp/pricing", "resets in 5 days"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

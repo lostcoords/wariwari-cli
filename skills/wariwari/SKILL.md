@@ -59,11 +59,11 @@ there is no API route to list or mint one. `wariwari auth login` with no
 argument runs a browser login instead: it prints a one-time code and waits for
 a person to approve it in their browser. Use it only when the user is at the
 terminal and asks for it; otherwise ask them for a key.
-Free API keys can read with a monthly limit; writes need wariwari Pro and
-answer `403 PRO_REQUIRED` without it. The server's error says the current price
-and limit; show its `detail` and `upgradeUrl` as sent. On a Pro account a key
-can do everything below, including creating groups (20 an hour). Short-term per-IP and per-credential rate limits apply
-either way.
+A key reads and writes on a free account, with no monthly limit, including
+creating groups (20 an hour). What wariwari Pro adds (recurring expenses,
+receipts and files, bulk edits) answers `403 PRO_REQUIRED` without it; show its
+`detail` and `upgradeUrl` as sent. Short-term per-IP and per-credential rate
+limits apply either way.
 
 Developer keys cannot reach session-only routes (sessions, sign-in identities,
 payment methods, device tokens, email change, account deletion, imports); the
@@ -415,7 +415,6 @@ Every failure is one Problem body: `code`, `title`, `detail`, `status` and
 | `IDEMPOTENCY_RECEIPT_EXPIRED`                     | 409    | Retry older than 90 days. Read the group first.     |
 | `DUPLICATE_TOKEN`                                 | 409    | Client token already used. Read the snapshot.       |
 | `RATE_LIMIT_EXCEEDED`                             | 429    | Back off for `retryAfter` seconds.                  |
-| `QUOTA_EXCEEDED`                                  | 429    | Free key quota used. Show `detail` and `upgradeUrl`.|
 | `STORAGE_LIMIT`                                   | 413    | The upload would pass the uploader's storage limit. |
 | `INTERNAL_SERVER_EXCEPTION`                       | 500    | Retry later; report `instance` if it persists.      |
 

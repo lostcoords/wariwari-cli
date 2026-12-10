@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"io"
 	"sort"
-	"strconv"
-	"time"
 
 	"github.com/itchyny/gojq"
 	"github.com/lostcoords/wariwari-cli/internal/client"
@@ -91,14 +89,10 @@ func printErr(err error) {
 		switch {
 		case apiErr.Code() == "CONFLICT":
 			fmt.Fprintln(errOut, "  "+conflictHint(apiErr.Body["current"]))
-		case apiErr.Code() == "PRO_REQUIRED" || apiErr.Code() == "QUOTA_EXCEEDED":
-			// The server's detail states the price and limit; the CLI adds only
-			// where to buy Pro and when a quota resets.
+		case apiErr.Code() == "PRO_REQUIRED":
+			// The server's detail states the price; the CLI adds where to buy Pro.
 			if url, _ := apiErr.Body["upgradeUrl"].(string); url != "" {
 				fmt.Fprintf(errOut, "  Upgrade at %s\n", url)
-			}
-			if wait, err := strconv.Atoi(apiErr.RetryAfter); err == nil {
-				fmt.Fprintf(errOut, "  The quota resets in %s.\n", roughDuration(time.Duration(wait)*time.Second))
 			}
 		case apiErr.RetryAfter != "":
 			fmt.Fprintf(errOut, "  Retry after %s seconds.\n", apiErr.RetryAfter)
@@ -117,18 +111,6 @@ func conflictHint(current any) string {
 		}
 	}
 	return "Re-read the record and retry with its latest lockVersion."
-}
-
-// roughDuration reads a monthly quota's Retry-After as days or hours.
-func roughDuration(d time.Duration) string {
-	switch {
-	case d >= 48*time.Hour:
-		return fmt.Sprintf("%d days", int(d.Hours()/24))
-	case d >= 2*time.Hour:
-		return fmt.Sprintf("%d hours", int(d.Hours()))
-	default:
-		return fmt.Sprintf("%d minutes", int(d.Minutes())+1)
-	}
 }
 
 func sortedKeys(m map[string]any) []string {

@@ -34,11 +34,11 @@ info:
       per IP address, 10 access requests and 5 email-change requests an hour
       per account.
 
-    A developer API key on a free account reads only: 50 calls a month, and
-    any write returns `403` with `PRO_REQUIRED` and an `upgradeUrl`. An
-    exhausted quota returns `429` with `QUOTA_EXCEEDED` and a `Retry-After`
-    until the next month. On a Pro account (lifetime, ¥980) keys read and
-    write without a monthly quota.
+    A developer API key reads and writes on a free account, with no monthly
+    quota, the same as the web app and the MCP server. What wariwari Pro adds
+    (recurring expenses, receipts and files, editing or deleting several
+    transactions at once) answers `403` with `PRO_REQUIRED` and an
+    `upgradeUrl` on an account without Pro, however it is called.
 
     Names are camelCase and enum values snake_case. An enum can gain a value
     and an object a field: ignore what you don't know.
@@ -2828,7 +2828,7 @@ components:
         | 409 | `CONFLICT`, `IDEMPOTENCY_KEY_IN_USE`, `IDEMPOTENCY_RECEIPT_EXPIRED`, `DUPLICATE_TOKEN`, `IDENTITY_LINKED_ELSEWHERE`, `ONBOARDING_REQUIRED` |
         | 413 | `PAYLOAD_TOO_LARGE`, `STORAGE_LIMIT` |
         | 415 | `UNSUPPORTED_MEDIA_TYPE` |
-        | 429 | `RATE_LIMIT_EXCEEDED`, `QUOTA_EXCEEDED` |
+        | 429 | `RATE_LIMIT_EXCEEDED` |
         | 500 | `INTERNAL_SERVER_EXCEPTION` |
         | 503 | `RATE_LIMIT_UNAVAILABLE`, `RATE_UNAVAILABLE`, `STORE_UNAVAILABLE` |
 
@@ -2858,7 +2858,6 @@ components:
         - STORAGE_LIMIT
         - UNSUPPORTED_MEDIA_TYPE
         - RATE_LIMIT_EXCEEDED
-        - QUOTA_EXCEEDED
         - INTERNAL_SERVER_EXCEPTION
         - RATE_LIMIT_UNAVAILABLE
         - RATE_UNAVAILABLE
@@ -2907,7 +2906,7 @@ components:
           type: string
           format: uri
           description: |
-            Sent with `PRO_REQUIRED` and `QUOTA_EXCEEDED`. Where a person buys
+            Sent with `PRO_REQUIRED`. Where a person buys
             lifetime Pro. The `detail` states the current price; show it as sent.
     CliAuthorizationTokenRequest:
       type: object
@@ -5515,14 +5514,12 @@ components:
     TooManyRequests:
       description: |
         Too Many Requests. `RATE_LIMIT_EXCEEDED` means a short-term rate limit or a
-        group's daily change limit was exceeded; retry after `Retry-After`. `QUOTA_EXCEEDED` means a developer API
-        key on a metered plan used its monthly call quota; `Retry-After` says when it
-        resets. Monthly quotas are off while full access is enabled.
+        group's daily change limit was exceeded; retry after `Retry-After`.
       headers:
         Retry-After:
           description: |
             Seconds to wait before retrying: until the short-term window resets, the
-            group's daily change window resets, the monthly quota resets, or (for email-change requests) the hourly window
+            group's daily change window resets, or (for email-change requests) the hourly window
             frees a slot.
           schema:
             type: integer
@@ -5532,7 +5529,7 @@ components:
             What the limit applies to. `group` means this group's daily change limit:
             only writes to this group need to wait, and other groups can continue.
             `client` means a limit on this caller (IP address, session or API key):
-            every request should wait. Absent on `QUOTA_EXCEEDED`.
+            every request should wait.
           schema:
             type: string
             enum:
